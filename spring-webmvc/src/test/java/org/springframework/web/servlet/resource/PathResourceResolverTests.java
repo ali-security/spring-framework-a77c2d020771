@@ -84,6 +84,16 @@ public class PathResourceResolverTests {
 	}
 
 	@Test
+	public void checkResourceWithEncodedBackslashTraversal() throws Exception {
+		Resource location = new UrlResource("file:/static/");
+
+		assertTrue(this.resolver.checkResource(new UrlResource("file:/static/foo/bar.css"), location));
+		assertFalse(this.resolver.checkResource(new UrlResource("file:/static/%2E%2E%5Csecret.txt"), location));
+		assertFalse(this.resolver.checkResource(new UrlResource("file:/static/foo/%2e%2e%5c%2e%2e%5csecret.txt"), location));
+		assertFalse(this.resolver.checkResource(new UrlResource("file:/static/%2E%2E/secret.txt"), location));
+	}
+
+	@Test
 	public void checkResourceWithAllowedLocations() {
 		this.resolver.setAllowedLocations(
 				new ClassPathResource("test/", PathResourceResolver.class),
